@@ -671,6 +671,7 @@ func TestTimespanLaptimeAndSpeed(t *testing.T) {
 		{"-119.6 seconds as timespan", "-2 min"},
 		{"1.9999 hours as timespan", "2 hours"},
 		{"3599.6 seconds in minutes and seconds", "60 min"},
+		{"400 milliseconds in milliseconds and seconds", "400 ms"},
 	} {
 		t.Run(tc.input, func(t *testing.T) {
 			q, err := c.Parse(tc.input, ParseOptions{DecimalSeparator: "."})

@@ -238,9 +238,18 @@ func formatDurationParts(seconds *big.Rat, units []string, o FormatOptions, long
 	remain := new(big.Rat).Abs(seconds)
 	// Round fractional seconds before splitting, so that the carry reaches the larger units.
 	// Rounding only the last part turned 119.6 s into "1 min 60 s". Durations shorter than
-	// every larger unit keep their fractional seconds.
-	if last := len(units) - 1; units[last] == "s" && !remain.IsInt() {
-		for _, symbol := range units[:last] {
+	// every larger unit keep their fractional seconds, and so do requests that include a
+	// subsecond unit such as ms.
+	one := big.NewRat(1, 1)
+	roundSeconds := units[len(units)-1] == "s" && !remain.IsInt()
+	for _, symbol := range units {
+		if durationScale(symbol).Cmp(one) < 0 {
+			roundSeconds = false
+			break
+		}
+	}
+	if roundSeconds {
+		for _, symbol := range units[:len(units)-1] {
 			if remain.Cmp(durationScale(symbol)) >= 0 {
 				remain.SetInt(roundHalfAwayRat(remain))
 				break
